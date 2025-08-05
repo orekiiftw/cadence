@@ -40,14 +40,12 @@ export default function Hero() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-gray-900">
-      {/* 📱 Mobile-optimized background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-48 h-48 sm:w-64 sm:h-64 lg:w-96 lg:h-96 bg-blue-500/8 rounded-full blur-2xl sm:blur-3xl" />
         <div className="absolute bottom-1/3 right-1/4 w-40 h-40 sm:w-56 sm:h-56 lg:w-80 lg:h-80 bg-teal-500/8 rounded-full blur-2xl sm:blur-3xl" />
       </div>
 
       <div className="relative">
-        {/* 📱 Mobile-first hero section */}
         <div className={`
           flex flex-col items-center justify-center transition-all duration-700 ease-in-out
           px-4 sm:px-6 lg:px-8
@@ -57,7 +55,6 @@ export default function Hero() {
           }
         `}>
           <div className="text-center space-y-4 sm:space-y-6 w-full max-w-4xl">
-            {/* 📱 Responsive title scaling */}
             <div className={`space-y-2 transition-all duration-700 ${hasResults ? 'scale-90' : 'scale-100'}`}>
               <h1 className={`font-black tracking-tight transition-all duration-700 ${
                 hasResults 
@@ -77,7 +74,6 @@ export default function Hero() {
               </p>
             </div>
 
-            {/* 📱 Mobile-optimized search bar container */}
             <div className="w-full px-2 sm:px-0 max-w-2xl mx-auto pt-4 sm:pt-6">
               <SearchBar
                 value={searchValue}
@@ -87,7 +83,6 @@ export default function Hero() {
               />
             </div>
 
-            {/* 📱 Mobile error display */}
             {error && (
               <div className="mt-3 sm:mt-4 mx-4 sm:mx-auto max-w-md p-3 rounded-xl bg-red-500/10 border border-red-500/20">
                 <p className="text-red-300 text-xs sm:text-sm font-medium">
@@ -98,9 +93,9 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* 📱 Mobile results section */}
+        {/* 🎯 Fixed results section - removed extra padding */}
         <div className={`
-          transition-all duration-700 ease-in-out pb-24 sm:pb-20
+          transition-all duration-700 ease-in-out
           ${hasResults ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}
         `}>
           <SearchResults 
@@ -111,7 +106,6 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* 📱 Mobile-optimized download manager */}
       <DownloadManager 
         downloads={downloads}
         onUpdateDownload={(id, updates) => {

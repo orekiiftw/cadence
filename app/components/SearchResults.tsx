@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import { Download, Clock, Volume2 } from "lucide-react";
 
 type Song = {
@@ -26,9 +26,8 @@ type Props = {
 export default function SearchResults({ songs, isLoading, onDownload }: Props) {
   if (isLoading) {
     return (
-      <div className="px-4 sm:px-6 pb-12">
+      <div className="px-4 sm:px-6 pb-8 sm:pb-12">
         <div className="max-w-4xl mx-auto">
-          {/* 📱 Mobile-optimized skeleton grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
             {Array.from({ length: 8 }).map((_, i) => (
               <SkeletonCard key={i} />
@@ -46,9 +45,8 @@ export default function SearchResults({ songs, isLoading, onDownload }: Props) {
   const limitedSongs = songs.slice(0, 20);
 
   return (
-    <div className="px-4 sm:px-6 pb-12">
+    <div className="px-4 sm:px-6 pb-8 sm:pb-12"> {/* 📱 Reduced bottom padding */}
       <div className="max-w-4xl mx-auto">
-        {/* 📱 Mobile-optimized header */}
         <div className="flex items-center justify-between mb-4 sm:mb-6">
           <h2 className="text-white text-base sm:text-lg font-semibold">
             <span className="hidden sm:inline">Found {limitedSongs.length} songs</span>
@@ -56,7 +54,6 @@ export default function SearchResults({ songs, isLoading, onDownload }: Props) {
           </h2>
         </div>
         
-        {/* 📱 Responsive grid that looks great on all devices */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {limitedSongs.map((song, idx) => (
             <SongCard 
@@ -72,6 +69,8 @@ export default function SearchResults({ songs, isLoading, onDownload }: Props) {
 }
 
 function SongCard({ song, onDownload }: { song: Song; onDownload: () => void }) {
+  // 🎯 Mobile tap state management
+  const [isMobileActive, setIsMobileActive] = useState(false);
   const img = normalizeArtwork(song.artwork?.url);
 
   const getQualityInfo = () => {
@@ -94,13 +93,40 @@ function SongCard({ song, onDownload }: { song: Song; onDownload: () => void }) 
 
   const qualityInfo = getQualityInfo();
 
+  // 🎯 Handle mobile tap behavior
+  const handleMobileCardTap = (e: React.TouchEvent) => {
+    // If tapping the download button, let it handle itself
+    if ((e.target as HTMLElement).closest('[data-download-button]')) {
+      return;
+    }
+    
+    // Toggle active state on card tap
+    setIsMobileActive(!isMobileActive);
+  };
+
+  // 🎯 Close mobile active state when tapping outside
+  React.useEffect(() => {
+    const handleClickOutside = () => {
+      setIsMobileActive(false);
+    };
+
+    if (isMobileActive) {
+      document.addEventListener('touchstart', handleClickOutside);
+      return () => document.removeEventListener('touchstart', handleClickOutside);
+    }
+  }, [isMobileActive]);
+
   return (
     <div className="group cursor-pointer">
-      {/* 📱 Mobile-optimized card with better touch feedback */}
-      <div className="bg-white/[0.03] backdrop-blur-sm rounded-lg sm:rounded-xl border border-white/[0.05] hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300 active:scale-95 sm:hover:-translate-y-1 sm:active:scale-100
-      p-2.5 sm:p-3">
+      <div 
+        className={`bg-white/[0.03] backdrop-blur-sm rounded-lg sm:rounded-xl border border-white/[0.05] transition-all duration-300 p-2.5 sm:p-3
+        ${isMobileActive 
+          ? 'bg-white/[0.08] border-white/10 scale-[0.98]' 
+          : 'hover:bg-white/[0.08] hover:border-white/10 active:scale-95 sm:hover:-translate-y-1 sm:active:scale-100'
+        }`}
+        onTouchEnd={handleMobileCardTap}
+      >
         
-        {/* 📱 Mobile-friendly image container */}
         <div className="relative aspect-square rounded-md sm:rounded-lg overflow-hidden mb-2 sm:mb-3">
           <Image
             src={img}
@@ -110,7 +136,6 @@ function SongCard({ song, onDownload }: { song: Song; onDownload: () => void }) 
             className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           />
           
-          {/* 📱 Mobile explicit badge */}
           {song.contentRating === 'explicit' && (
             <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2">
               <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 bg-black/70 text-red-300 rounded-full backdrop-blur-sm font-medium">
@@ -119,15 +144,28 @@ function SongCard({ song, onDownload }: { song: Song; onDownload: () => void }) 
             </div>
           )}
           
-          {/* 📱 Mobile-optimized download overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity duration-300">
+          {/* 🎯 Enhanced mobile/desktop download overlay */}
+          <div className={`absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent transition-opacity duration-300
+            ${isMobileActive 
+              ? 'opacity-100' 
+              : 'opacity-0 group-hover:opacity-100'
+            }`}>
             <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2">
               <button
+                data-download-button
                 onClick={(e) => {
                   e.stopPropagation();
                   onDownload();
+                  setIsMobileActive(false); // Close mobile state after download
                 }}
-                className="w-7 h-7 sm:w-9 sm:h-9 rounded-full backdrop-blur-md border bg-white/20 border-white/30 hover:bg-white/30 active:bg-white/40 active:scale-90 sm:hover:scale-110 flex items-center justify-center transition-all duration-200"
+                onTouchEnd={(e) => {
+                  e.stopPropagation();
+                }}
+                className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full backdrop-blur-md border bg-white/20 border-white/30 flex items-center justify-center transition-all duration-200
+                ${isMobileActive 
+                  ? 'scale-100 hover:bg-white/30 active:bg-white/40 active:scale-90' 
+                  : 'hover:bg-white/30 active:scale-90 sm:hover:scale-110'
+                }`}
                 title="Download song"
                 style={{ touchAction: 'manipulation' }}
               >
@@ -137,7 +175,6 @@ function SongCard({ song, onDownload }: { song: Song; onDownload: () => void }) 
           </div>
         </div>
 
-        {/* 📱 Mobile-optimized song info */}
         <div className="space-y-1">
           <h3 className="text-white/95 font-medium text-xs sm:text-sm leading-tight line-clamp-2 sm:line-clamp-1 min-h-[2.5rem] sm:min-h-0">
             {song.name}
@@ -146,7 +183,6 @@ function SongCard({ song, onDownload }: { song: Song; onDownload: () => void }) 
             {song.artistName}
           </p>
           
-          {/* 📱 Mobile metadata row */}
           <div className="flex items-center justify-between mt-1.5 sm:mt-2">
             {song.durationInMillis && (
               <div className="flex items-center gap-1 text-white/50 text-[10px] sm:text-xs">
