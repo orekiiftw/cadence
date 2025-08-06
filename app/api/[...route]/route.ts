@@ -3,36 +3,32 @@ import { handle } from "hono/vercel";
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-async function pollDownloadUntilReady(
-  taskId: string,
-  opts: { maxTries?: number; baseDelay?: number } = {}
-) {
-  const { maxTries = 30, baseDelay = 500 } = opts;
 
-  for (let attempt = 1; attempt <= maxTries; attempt += 1) {
+async function pollDownloadUntilReady(taskId: string) {
+  let attempts = 0;
+  const maxAttempts = 30;
+  
+  while (attempts < maxAttempts) {
+    attempts++;
+    console.log(`📡 Polling attempt ${attempts}...`);
+    
     const res = await fetch(
       `${process.env.DOWNLOAD_URL}/queue/${encodeURIComponent(taskId)}`,
       { headers: { Accept: "application/json" } }
     );
     
-
-    if (!res.ok) throw new Error(`Upstream status ${res.status}`);
-
+    if (!res.ok) throw new Error(`Upstream error: ${res.status}`);
+    
     const data = await res.json();
-    console.log(data)
-    switch (data.status) {
-      case "completed":
-        return data;
-
-      case "failed":
-        throw new Error("Download task failed");
-
-      default: 
-        const delay = baseDelay * 1.6 ** attempt * (0.8 + Math.random() * 0.4);
-        await sleep(Math.min(delay, 5000));
-    }
+    
+    if (data.status === "completed") return data;
+    if (data.status === "failed") throw new Error("Download failed");
+    
+    
+    await sleep(1000);
   }
-  throw new Error("Timeout while polling for download");
+  
+  throw new Error("Timeout while polling");
 }
 
 const app = new Hono().basePath("/api");
@@ -47,7 +43,7 @@ app.post("/search", async (c) => {
   
   const res = await fetch(url, { headers: { Accept: "application/json" } });
   
-  // ✅ Include proper status code
+
   if (!res.ok) return c.json({ error: `Upstream error ${res.status}` });
   
   const data = await res.json();
@@ -73,15 +69,14 @@ app.post("/download", async (c) => {
   }
 
   const response = await createRes.json();
-  
-  // ✅ Safe property access
+
   const jobId = response.job?.id;
   if (!jobId) return c.json({ error: "No job ID returned" }, 502);
 
   try {
     const downloadInfo = await pollDownloadUntilReady(jobId);
     
-    // ✅ Consistent object response format
+ 
     return c.json({ 
       downloadUrl: downloadInfo.downloadUrl,
       success: true 
