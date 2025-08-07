@@ -326,7 +326,7 @@ function DownloadCard({
               </p>
             </div>
             
-            {/* 📱 Mobile-friendly action button */}
+            {/*  Mobile-friendly action button */}
             <div className="flex-shrink-0">
               {statusConfig.showCancel ? (
                 <button
@@ -350,7 +350,7 @@ function DownloadCard({
             </div>
           </div>
 
-          {/* 📱 Mobile progress bar */}
+          {/*  Mobile progress bar */}
           {download.status === 'downloading' && (
             <div className="w-full bg-white/10 rounded-full h-1 sm:h-1.5 mb-2">
               <div 
